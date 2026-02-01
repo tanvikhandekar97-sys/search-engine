@@ -1,0 +1,72 @@
+import React, { useEffect } from "react";
+import MovieCard from "../components/MovieCard";
+import { useState } from "react";
+import { searchMovies, getPopularMovies } from "../services/api";
+const Home = () => {
+  const [searchQuery, setSearchQuery] = useState("");
+  const [movies, setMovies] = useState([]);
+  const [error, setError] = useState(null);
+  const [loading, setLoading] = useState(true);
+  useEffect(() => {
+    const loadPopularMovies = async () => {
+      try {
+        const popoularMovies = await getPopularMovies();
+        console.log(popoularMovies);
+        setMovies(popoularMovies);
+      } catch (err) {
+        console.log();
+        setError("failed to load movies");
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadPopularMovies();
+  }, []);
+
+  const handleSearch = async (e) => {
+    e.preventDefault();
+    if(!searchQuery.trim())return
+    if(loading)return
+    setLoading(true)
+try {
+const searchResults= await searchMovies(searchQuery)
+setMovies(searchResults)
+setError(null)
+} catch (error) {
+        setError("failed to search movies")
+}
+finally{
+    setLoading(false)
+}
+       setSearchQuery("");
+
+  };
+  return (
+    <div className="home">
+      <form onSubmit={handleSearch}>
+        <input
+          className="search-input"
+          type="text"
+          placeholder="search for movies"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+        />
+        <button type="submit" className="search-btn">
+          Search
+        </button>
+      </form>
+      {error && <div className="error-message">{error}</div> }
+      {loading ? (
+        <div className="loading">Loading</div>
+      ) : (
+        <div className="movie-list">
+          {movies.map((movie) => {
+            return <MovieCard movie={movie} key={movie.id} />;
+          })}
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default Home;
